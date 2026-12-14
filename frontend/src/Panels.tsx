@@ -1,4 +1,4 @@
-import { ArrowUp, Box, ChartArea, ChartColumn, ChartColumnStacked, ChartLine, ChartPie, ChartScatter, ChevronDown, Code2, Columns2, Download, Grid3x3, Hash, History, Info, Keyboard, LayoutGrid, type LucideIcon, Mic, Minus, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Search, Settings as SettingsIcon, SlidersHorizontal, Table2, Trash2, X } from "lucide-react";
+import { ArrowUp, Box, ChartArea, ChartColumn, ChartColumnStacked, ChartLine, ChartPie, ChartScatter, ChevronDown, Code2, Columns2, Download, Grid3x3, Hash, History, Info, Keyboard, LayoutGrid, type LucideIcon, Mic, Minus, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Search, Settings as SettingsIcon, Shuffle, SlidersHorizontal, Table2, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Chart, Chat, FeedEvent, Kind, Narrow, Run, Source } from "./api";
 import { ChartBody, figure } from "./charts/ChartBody";
@@ -217,8 +217,23 @@ function csv(run: Run): string {
   return [run.columns.map((c) => c.name), ...run.rows].map((row) => row.map(quote).join(",")).join("\n");
 }
 
+const SUGGESTED = 4; // suggestions offered at a time
+
+function shuffled<T>(items: T[]): T[] {
+  return items
+    .map((item) => [Math.random(), item] as const)
+    .sort((a, b) => a[0] - b[0])
+    .map(([, item]) => item);
+}
+
 function Empty(props: { source: Source | undefined; busy: boolean; onAsk: (text: string) => void }) {
   const { source } = props;
+  // A random order of the source's suggestions; Shuffle moves on through it,
+  // so every suggestion comes up before any repeats.
+  const pool = source?.suggestions.join("\n") ?? "";
+  const order = useMemo(() => shuffled(pool ? pool.split("\n") : []), [pool]);
+  const [start, setStart] = useState(0);
+  const offered = [...order.slice(start), ...order.slice(0, start)].slice(0, SUGGESTED);
   return (
     <section className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-5 p-8 text-center">
       <Wave size={56} live={props.busy} />
@@ -230,7 +245,7 @@ function Empty(props: { source: Source | undefined; busy: boolean; onAsk: (text:
       </div>
       {source && (
         <ul className="flex max-w-2xl flex-wrap justify-center gap-2">
-          {source.examples.map((question) => (
+          {offered.map((question) => (
             <li key={question}>
               <button
                 type="button"
@@ -242,6 +257,16 @@ function Empty(props: { source: Source | undefined; busy: boolean; onAsk: (text:
             </li>
           ))}
         </ul>
+      )}
+      {order.length > SUGGESTED && (
+        <button
+          type="button"
+          onClick={() => setStart((start + SUGGESTED) % order.length)}
+          className="-mt-2 flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-sm text-ink-muted hover:bg-raised hover:text-ink-strong"
+        >
+          <Shuffle size={14} />
+          Shuffle
+        </button>
       )}
     </section>
   );

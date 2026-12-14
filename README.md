@@ -160,7 +160,14 @@ tables:
 examples:
   - question: How many orders?
     sql: SELECT count(*) FROM orders
+suggestions:                         # optional: questions to offer in a new chat
+  - How many orders were there each month?
+  - Which category sells the most?
 ```
+
+A new chat offers a few of the `suggestions` at a time, and Shuffle brings up
+more. They cost nothing to add: unlike `examples`, the planner does not see
+them. A manifest without any offers the questions of its examples.
 
 Answers are only as good as the manifest. Describe each column in plain
 words and state the traps in `caveats`. The planner always works from them. They are
