@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/jakeryderv/talkviz/compare/v0.4.0...v0.5.0) (2026-12-14)
+
+
+### Features
+
+* make replies conversational and move data caveats to a note under the chart ([#37](https://github.com/jakeryderv/talkviz/issues/37)) ([a18b03c](https://github.com/jakeryderv/talkviz/commit/a18b03c3573b456227fcb9c154b113c3cf6f13b2))
+* more suggested questions in a new chat, with a shuffle button ([#40](https://github.com/jakeryderv/talkviz/issues/40)) ([4273577](https://github.com/jakeryderv/talkviz/commit/42735773543eafe6c70832f0793f7cfd3a2a43ce))
+
 ## [0.4.0](https://github.com/jakeryderv/talkviz/compare/v0.3.0...v0.4.0) (2026-11-21)
 
 
