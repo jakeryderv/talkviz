@@ -115,7 +115,8 @@ export type Source = {
   title: string;
   description: string;
   data_version: string | null;
-  examples: string[];
+  /** Questions to offer in a new chat. */
+  suggestions: string[];
   /** What to keep in mind when reading its numbers. */
   caveats: string[];
 };

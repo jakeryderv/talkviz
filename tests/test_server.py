@@ -1,8 +1,11 @@
+import yaml
+from conftest import MANIFEST
 from fastapi.testclient import TestClient
 from test_llm import Scripted, create
 
 from talkviz import llm
 from talkviz.server import create_app
+from talkviz.sources import add_source
 from talkviz.store import Store
 
 ORDERS = create(
@@ -20,6 +23,18 @@ def test_sources_are_listed_with_their_data_version(source):
     [listed] = client().get("/api/sources").json()
     assert (listed["name"], listed["title"]) == ("shop", "Shop orders")
     assert listed["data_version"] == "2024-03-08"
+    assert listed["suggestions"] == ["How many orders?"]  # from its examples
+
+
+def test_a_manifest_can_list_its_own_suggestions(database, tmp_path, monkeypatch):
+    monkeypatch.setenv("TALKVIZ_HOME", str(tmp_path))
+    path = tmp_path / "shop.yaml"
+    path.write_text(
+        yaml.safe_dump(MANIFEST | {"suggestions": ["Which category sells most?"]})
+    )
+    add_source(database, path)
+    [listed] = client().get("/api/sources").json()
+    assert listed["suggestions"] == ["Which category sells most?"]
 
 
 def test_a_turn_adds_a_chart_its_result_and_the_feed(source):

@@ -38,8 +38,9 @@ class SourceInfo(BaseModel):
     description: str
     data_version: str | None
     """None if the database could not be opened."""
-    examples: list[str]
-    """Questions from the manifest, to suggest in a new chat."""
+    suggestions: list[str]
+    """Questions to offer in a new chat: the manifest's suggestions, or the
+    questions of its examples if it has none."""
     caveats: list[str]
     """What to keep in mind when reading its numbers, shown beside each chart."""
 
@@ -495,7 +496,8 @@ def _source_info(source: Source) -> SourceInfo:
         title=manifest.title,
         description=" ".join(manifest.description.split()),
         data_version=version,
-        examples=[example.question for example in manifest.examples],
+        suggestions=manifest.suggestions
+        or [example.question for example in manifest.examples],
         caveats=[" ".join(caveat.split()) for caveat in manifest.caveats],
     )
 

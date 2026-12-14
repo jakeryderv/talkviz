@@ -45,6 +45,9 @@ class Manifest(_Strict):
     caveats: list[str] = []
     tables: list[Table]
     examples: list[Example] = []
+    """Questions with a correct query, shown to the planner."""
+    suggestions: list[str] = []
+    """Questions to offer in a new chat. The planner does not see them."""
 
     @property
     def table_names(self) -> set[str]:
